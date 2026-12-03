@@ -13,7 +13,7 @@
 # 40 steps, 16 ranks, one exclusive node), interleaved with rotating order, then
 # compare each final checkpoint against the v0-default baseline.
 # Submit from the repo root, after the builds:
-#   B=$(qsub build-gcc-variants.pbs); qsub -W depend=afterokarray:$B bench-gcc-variants.pbs
+#   B=$(qsub build-gcc-variants.pbs); qsub -W depend=afterok:$B bench-gcc-variants.pbs
 #   (or just: qsub bench-gcc-variants.pbs  once gcc/*/driver2d* exist)
 # Env (qsub -v): REPEAT (3) LEVEL (3) NSTEPS (40) NP (16)
 cd "${PBS_O_WORKDIR:?}"

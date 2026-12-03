@@ -75,7 +75,8 @@ EXE=$(ls -t "$WORK_DIR"/BISICLES/code/exec2D/driver2d.Linux.64.*OPT.MPI*.ex | he
 cp -f "$EXE" "$BIN_DIR/"
 { echo "platform: $PLATFORM"
   echo "CXXFLAGS: ${CXXFLAGS:-<container default: cxxoptflags = -fPIC -O2>}"
-  echo "FCFLAGS:  ${FCFLAGS:-<container default: foptflags = -fPIC -O3 -funroll-loops -fallow-argument-mismatch>}"
+  if [ "$PLATFORM" = gcc ]; then DEF_F="-fPIC -O3 -funroll-loops -fallow-argument-mismatch"; else DEF_F="-fPIC -O3"; fi
+  echo "FCFLAGS:  ${FCFLAGS:-<container default: foptflags = $DEF_F>}"
   echo "make (driver):  make all $MKOPTS"
 } > "$BIN_DIR/flags.txt"
 ln -sf "$(basename "$EXE")" "$BIN_DIR/driver2d"
