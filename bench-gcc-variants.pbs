@@ -1,7 +1,7 @@
 #!/bin/bash
 #PBS -N bisicles-gccvar-run
 #PBS -P reannz40001
-#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l select=1:ncpus=32:mem=64gb
 #PBS -l place=excl
 #PBS -l walltime=01:00:00
 #PBS -j oe
@@ -31,7 +31,7 @@ INP=inputs.mismip3D.p075.l1l2.l$LEVEL
 
 for v in "${VARIANTS[@]}"; do
   R=$W/$v; mkdir -p "$R"
-  cp "$SRC_DIR"/BISICLES/examples/MISMIP3D/{inputs.mismip3D.p075.template,make_inputs.sh,l1l2.4096.500mm.hdf5} "$R"/
+  cp "$SRC_DIR"/BISICLES/examples/MISMIP3D/{inputs.mismip3D.p075.template,inputs.mismip3D.stnd.template,make_inputs.sh,l1l2.4096.500mm.hdf5} "$R"/
   (cd "$R" && sh make_inputs.sh > /dev/null &&
    sed -i -e "s/^main.maxStep.*/main.maxStep = $NSTEPS/" \
           -e "s/^amr.check_interval.*/amr.check_interval = $NSTEPS/" \
