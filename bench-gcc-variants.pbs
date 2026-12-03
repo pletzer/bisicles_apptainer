@@ -17,6 +17,8 @@
 #   (or just: qsub bench-gcc-variants.pbs  once gcc/*/driver2d* exist)
 # Env (qsub -v): REPEAT (3) LEVEL (3) NSTEPS (40) NP (16)
 cd "${PBS_O_WORKDIR:?}"
+# write our own log on the shared filesystem: PBS stageout of -o is unreliable on Cascade
+exec > >(tee "$PBS_O_WORKDIR/gccvar-run-${PBS_JOBID%%.*}.log") 2>&1
 unset LD_LIBRARY_PATH
 set -uo pipefail
 source ./gcc-variants.sh
@@ -47,7 +49,7 @@ for i in $(seq 0 $((REPEAT-1))); do
     cd "$R"; rm -f chk.*.hdf5 pout.*
     t0=$(date +%s.%N)
     if apptainer exec --cleanenv -B "$W" -B "$PBS_O_WORKDIR/gcc" "$SIF" \
-         bash -c "cd $R && mpirun -np $NP $EXE $INP" > run.out 2>&1; then
+         bash -c "cd $R && mpirun --report-bindings -np $NP $EXE $INP" > run.out 2>&1; then
       t=$(echo "$(date +%s.%N) - $t0" | bc)
       TIMES[$v]="${TIMES[$v]:-} $t"
       printf 'repeat %d  %-32s %6.1f s\n' "$((i+1))" "$v" "$t"
@@ -64,7 +66,7 @@ stats() { printf '%s\n' $1 | sort -g | awk '{a[NR]=$1} END { if (!NR) {print "  
 for v in "${VARIANTS[@]}"; do
   D=$OUT/$v; mkdir -p "$D"
   [ -n "${FAILED[$v]:-}" ] && continue
-  cp "$(ls "$W/$v"/chk.*.hdf5 | tail -1)" "$W/$v/pout.0" "$D"/
+  cp "$(ls "$W/$v"/chk.*.hdf5 | tail -1)" "$W/$v/pout.0" "$W/$v/run.out" "$D"/
   cp "$PBS_O_WORKDIR/gcc/$v/flags.txt" "$D"/
 done
 base=$(stats "${TIMES[v0-default]:-}" | awk '{print $1}')

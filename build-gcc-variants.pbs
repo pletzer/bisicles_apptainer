@@ -20,6 +20,9 @@ cd "${PBS_O_WORKDIR:?}"
 source ./gcc-variants.sh
 IDX=${PBS_ARRAY_INDEX:-${PBS_ARRAYID:-0}}
 V=${VARIANTS[$IDX]}
+# one log per subjob on the shared filesystem (the shared -o file gets overwritten by
+# each subjob, and PBS stageout is unreliable on Cascade)
+exec > >(tee "$PBS_O_WORKDIR/build-gccvar-$V-${PBS_JOBID%%[*}.log") 2>&1
 export JOBS=${NCPUS:-16}
 export WORK_DIR=$PBS_O_WORKDIR/build-work/gcc-$V
 export BIN_DIR=$PBS_O_WORKDIR/gcc/$V
